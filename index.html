@@ -137,52 +137,6 @@
     }
     .screen::-webkit-scrollbar { width: 0; }
 
-    /* ============================================================
-       iOS STATUS BAR
-       ============================================================ */
-    .ios-status-bar {
-      height: 48px; min-height: 48px;
-      display: flex; align-items: center;
-      justify-content: space-between;
-      padding: 0 26px 0 28px;
-      flex-shrink: 0;
-    }
-    .sb-time {
-      font-size: 15px; font-weight: 700;
-      color: var(--txt-primary); letter-spacing: -0.3px;
-    }
-    .sb-icons {
-      display: flex; align-items: center; gap: 7px;
-    }
-    .sb-icons svg { width: 16px; height: 16px; }
-    .sb-signal { display: flex; align-items: flex-end; gap: 2px; }
-    .sb-signal span {
-      width: 3px; border-radius: 1.5px;
-      background: var(--txt-primary);
-    }
-    .sb-signal span:nth-child(1) { height: 5px; }
-    .sb-signal span:nth-child(2) { height: 8px; }
-    .sb-signal span:nth-child(3) { height: 11px; }
-    .sb-signal span:nth-child(4) { height: 14px; }
-    .sb-wifi { display: flex; align-items: flex-end; }
-    .sb-batt {
-      width: 25px; height: 12px;
-      border: 1.5px solid var(--txt-primary);
-      border-radius: 3px; position: relative;
-      display: flex; align-items: center; padding: 1.5px;
-    }
-    .sb-batt::after {
-      content: '';
-      position: absolute; right: -5px; top: 50%;
-      transform: translateY(-50%);
-      width: 2.5px; height: 6px;
-      background: var(--txt-primary); border-radius: 0 2px 2px 0;
-    }
-    .sb-batt-fill {
-      width: 70%; height: 100%;
-      background: var(--txt-primary);
-      border-radius: 1.5px;
-    }
 
     /* ============================================================
        iOS NAV BAR
@@ -190,7 +144,7 @@
     .ios-nav-bar {
       display: flex; align-items: center;
       justify-content: space-between;
-      padding: 6px 16px 10px;
+      padding: max(18px, env(safe-area-inset-top, 18px)) 22px 10px;
       flex-shrink: 0;
       /* Frosted glass bar */
       background: rgba(255,255,255,0.65);
@@ -241,6 +195,7 @@
       overflow: hidden;
       background: transparent;
       justify-content: space-between;
+      padding-top: max(22px, env(safe-area-inset-top, 22px));
       padding-bottom: env(safe-area-inset-bottom, 20px);
     }
 
@@ -1070,21 +1025,6 @@
        SCREEN 1 — HERO
        ================================================================ -->
   <div class="screen active" id="screen-hero">
-
-    <!-- iOS Status Bar -->
-    <div class="ios-status-bar">
-      <span class="sb-time">9:41</span>
-      <div class="sb-icons">
-        <div class="sb-signal">
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <!-- WiFi -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M5 12.55a11 11 0 0114.08 0M1.42 9A16 16 0 0122.58 9M8.53 16.11a6 6 0 016.95 0M12 20h.01"/>
-        </svg>
-        <div class="sb-batt"><div class="sb-batt-fill"></div></div>
-      </div>
-    </div>
 
     <div class="hero-body">
 
