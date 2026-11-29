@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Dolche • Artisan Desserts</title>
+  <meta name="theme-color" content="#f7c5d8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       iOS DESIGN TOKENS
+       ============================================================ */
+    :root {
+      /* Brand */
+      --rose:        #D81B60;
+      --rose-deep:   #880E4F;
+      --rose-mid:    #C2185B;
+      --rose-light:  #F06292;
+      --rose-pale:   #FCE4EC;
+      --rose-glass:  rgba(216,27,96,0.14);
+      --rose-border: rgba(176,0,72,0.38);
+      --rose-glow:   rgba(216,27,96,0.28);
+
+      /* iOS surfaces */
+      --ios-bg:        #FDE8F0;
+      --ios-surface:   rgba(255,255,255,0.72);
+      --ios-surface2:  rgba(255,255,255,0.52);
+      --ios-surface3:  rgba(255,255,255,0.35);
+      --ios-blur:      blur(28px) saturate(1.9);
+      --ios-blur-sm:   blur(16px) saturate(1.6);
+
+      /* Text */
+      --txt-primary:   #1C0A18;
+      --txt-secondary: #7D3D5A;
+      --txt-tertiary:  #B87898;
+      --txt-white:     #ffffff;
+
+      /* System */
+      --sys-green:  #34C759;
+      --sys-red:    #FF3B30;
+
+      /* Radius */
+      --r-xs:  8px;
+      --r-sm:  12px;
+      --r-md:  18px;
+      --r-lg:  22px;
+      --r-xl:  28px;
+      --r-pill:9999px;
+
+      /* Font */
+      --f-script: 'Dancing Script', cursive;
+      --f-ui:     'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--f-ui);
+      background: #F2C4D6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Blurred color blobs behind (iOS Dynamic Island/wallpaper feel) */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 10%, rgba(255,100,160,0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 55% 45% at 85% 15%, rgba(240,100,180,0.4) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 60% at 50% 90%, rgba(216,27,96,0.35) 0%, transparent 70%),
+        linear-gradient(160deg, #FADADD 0%, #FCE4EC 50%, #F8BBD9 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ============================================================
+       APP SHELL
+       ============================================================ */
+    .app-viewport {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 430px;
+      height: 100vh; max-height: 932px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      /* Outer glass shell */
+      background: rgba(253,232,240,0.6);
+      backdrop-filter: var(--ios-blur);
+      -webkit-backdrop-filter: var(--ios-blur);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.55),
+        0 32px 80px rgba(136,14,79,0.28),
+        0 8px 24px rgba(136,14,79,0.14);
+      border-radius: 0;
+    }
+    @media (min-width: 440px) {
+      .app-viewport { border-radius: 44px; height: calc(100vh - 32px); }
+    }
+    @media (max-width: 439px) {
+      body { align-items: flex-start; background: #FADADD; }
+    }
+
+    /* ============================================================
+       SCREEN SYSTEM
+       ============================================================ */
+    .screen {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none;
+      transform: translateX(28px);
+      transition:
+        opacity .3s cubic-bezier(.4,0,.2,1),
+        transform .3s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      z-index: 1;
+    }
+    .screen.active {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(0); z-index: 10;
+    }
+    .screen.prev {
+      transform: translateX(-28px);
+      opacity: 0; pointer-events: none;
+    }
+    .screen::-webkit-scrollbar { width: 0; }
+
+    /* ============================================================
+       iOS STATUS BAR
+       ============================================================ */
+    .ios-status-bar {
+      height: 48px; min-height: 48px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 26px 0 28px;
+      flex-shrink: 0;
+    }
+    .sb-time {
+      font-size: 15px; font-weight: 700;
+      color: var(--txt-primary); letter-spacing: -0.3px;
+    }
+    .sb-icons {
+      display: flex; align-items: center; gap: 7px;
+    }
+    .sb-icons svg { width: 16px; height: 16px; }
+    .sb-signal { display: flex; align-items: flex-end; gap: 2px; }
+    .sb-signal span {
+      width: 3px; border-radius: 1.5px;
+      background: var(--txt-primary);
+    }
+    .sb-signal span:nth-child(1) { height: 5px; }
+    .sb-signal span:nth-child(2) { height: 8px; }
+    .sb-signal span:nth-child(3) { height: 11px; }
+    .sb-signal span:nth-child(4) { height: 14px; }
+    .sb-wifi { display: flex; align-items: flex-end; }
+    .sb-batt {
+      width: 25px; height: 12px;
+      border: 1.5px solid var(--txt-primary);
+      border-radius: 3px; position: relative;
+      display: flex; align-items: center; padding: 1.5px;
+    }
+    .sb-batt::after {
+      content: '';
+      position: absolute; right: -5px; top: 50%;
+      transform: translateY(-50%);
+      width: 2.5px; height: 6px;
+      background: var(--txt-primary); border-radius: 0 2px 2px 0;
+    }
+    .sb-batt-fill {
+      width: 70%; height: 100%;
+      background: var(--txt-primary);
+      border-radius: 1.5px;
+    }
+
+    /* ============================================================
+       iOS NAV BAR
+       ============================================================ */
+    .ios-nav-bar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px 10px;
+      flex-shrink: 0;
+      /* Frosted glass bar */
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: var(--ios-blur-sm);
+      -webkit-backdrop-filter: var(--ios-blur-sm);
+      border-bottom: 1px solid rgba(255,255,255,0.7);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .ios-nav-bar.transparent {
+      background: transparent;
+      backdrop-filter: none;
+      border-bottom: none;
+    }
+    .nav-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: 0 2px 8px rgba(136,14,79,0.12), 0 1px 2px rgba(0,0,0,0.06);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--rose);
+      cursor: pointer;
+      transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+    }
+    .nav-btn:active {
+      transform: scale(0.9);
+      box-shadow: 0 1px 4px rgba(136,14,79,0.1);
+    }
+    .nav-brand { text-align: center; }
+    .nav-brand-name {
+      font-family: var(--f-script);
+      font-size: 22px; font-weight: 700;
+      color: var(--rose-deep); line-height: 1;
+    }
+    .nav-brand-sub {
+      font-size: 10px; font-weight: 600;
+      color: var(--txt-tertiary);
+      letter-spacing: 0.14em; text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    /* ============================================================
+       SCREEN 1 — HERO
+       ============================================================ */
+    #screen-hero {
+      overflow: hidden;
+      background: transparent;
+      justify-content: space-between;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    .hero-body {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between;
+      padding: 0 20px 10px;
+      text-align: center;
+    }
+
+    /* Brand block */
+    .hero-brand-block {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 6px;
+      flex-shrink: 0;
+    }
+    .hero-logo-ring {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow:
+        0 0 0 1px var(--rose-border),
+        0 8px 24px rgba(136,14,79,0.22),
+        0 2px 6px rgba(136,14,79,0.1);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-logo-img {
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 50%;
+    }
+    .hero-logo-fallback {
+      font-family: var(--f-script);
+      font-size: 32px; font-weight: 700;
+      color: var(--rose); line-height: 1;
+    }
+    .hero-title {
+      font-family: var(--f-script);
+      font-size: 40px; font-weight: 700;
+      color: var(--rose-deep);
+      text-shadow: 0 2px 12px rgba(136,14,79,0.18);
+      line-height: 1; letter-spacing: 0.01em;
+    }
+    .hero-subtitle {
+      font-size: 10px; font-weight: 700;
+      color: var(--rose); letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    /* Centerpiece medallion */
+    .hero-medallion-wrap {
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .medallion-bg-blur {
+      position: absolute;
+      width: 110%; height: 110%;
+      top: -5%; left: -5%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233,30,140,0.4) 0%, rgba(233,30,140,0.1) 55%, transparent 75%);
+      filter: blur(20px);
+      animation: medalPulse 3.5s ease-in-out infinite alternate;
+    }
+    @keyframes medalPulse {
+      from { transform: scale(.9); opacity: .6; }
+      to   { transform: scale(1.08); opacity: 1; }
+    }
+    .medallion-ring {
+      position: relative; z-index: 2;
+      width: min(56vw, 218px);
+      height: min(56vw, 218px);
+      border-radius: 50%;
+      /* Triple ring iOS style */
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 3px solid rgba(255,255,255,0.75);
+      box-shadow:
+        0 0 0 1px rgba(176,0,72,0.35),
+        0 0 0 6px rgba(255,255,255,0.18),
+        0 0 0 7px rgba(176,0,72,0.14),
+        0 20px 50px rgba(136,14,79,0.3),
+        0 6px 20px rgba(136,14,79,0.18);
+      overflow: hidden;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .medallion-ring:active { transform: scale(.97); }
+    .medallion-img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    /* Story text */
+    .hero-story {
+      flex-shrink: 0;
+    }
+    .hero-story h2 {
+      font-size: 20px; font-weight: 800;
+      color: var(--txt-primary);
+      letter-spacing: -0.3px; line-height: 1.2;
+    }
+    .hero-story p {
+      font-size: 12px; font-weight: 500;
+      color: var(--txt-secondary); margin-top: 3px;
+    }
+
+    /* Quick category pills */
+    .hero-quick-cats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px; width: 100%;
+      flex-shrink: 0;
+    }
+    .qcat-btn {
+      /* iOS glass pill card */
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: var(--ios-blur-sm);
+      -webkit-backdrop-filter: var(--ios-blur-sm);
+      border: 1.5px solid rgba(255,255,255,0.8);
+      border-radius: var(--r-md);
+      padding: 8px 4px 7px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 5px;
+      cursor: pointer;
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.7) inset,
+        0 4px 14px rgba(136,14,79,0.12),
+        0 1px 0 rgba(176,0,72,0.2);
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+    }
+    .qcat-btn:active {
+      transform: scale(.92);
+      box-shadow: 0 2px 6px rgba(136,14,79,0.12);
+    }
+    .qcat-thumb {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 2px 8px rgba(136,14,79,0.18);
+    }
+    .qcat-label {
+      font-size: 9.5px; font-weight: 700;
+      color: var(--rose-deep);
+      letter-spacing: 0.01em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* CTA button */
+    .hero-cta-wrap { width: 100%; flex-shrink: 0; }
+    .btn-cta {
+      width: 100%; height: 52px;
+      border-radius: var(--r-pill);
+      /* iOS filled button */
+      background: linear-gradient(145deg, #F06292 0%, #E91E8C 45%, #C2185B 100%);
+      border: none;
+      color: #fff;
+      font-family: var(--f-ui);
+      font-size: 15px; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer;
+      /* iOS button shadow */
+      box-shadow:
+        0 1px 0 rgba(255,255,255,0.3) inset,
+        0 8px 24px rgba(194,24,91,0.45),
+        0 3px 8px rgba(194,24,91,0.25);
+      position: relative; overflow: hidden;
+      transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+    }
+    .btn-cta::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -60%;
+      width: 35%; height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: rotate(25deg);
+      animation: btnSheen 3.5s infinite;
+    }
+    @keyframes btnSheen {
+      0% { left: -60%; }
+      25%, 100% { left: 140%; }
+    }
+    .btn-cta:active {
+      transform: scale(.97);
+      box-shadow: 0 4px 14px rgba(194,24,91,0.35);
+    }
+    .hero-hint {
+      font-size: 11.5px; font-weight: 500;
+      color: var(--txt-tertiary); margin-top: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ============================================================
+       SCREEN 2 — CATEGORIES
+       ============================================================ */
+    #screen-categories { background: transparent; }
+
+    /* iOS large title section */
+    .ios-large-title-bar {
+      padding: 6px 20px 14px;
+    }
+    .ios-large-title {
+      font-size: 28px; font-weight: 900;
+      color: var(--txt-primary); letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    /* iOS Search Bar */
+    .ios-search-wrap { padding: 0 18px 12px; }
+    .ios-search-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: var(--ios-blur-sm);
+      -webkit-backdrop-filter: var(--ios-blur-sm);
+      border: 1.5px solid rgba(255,255,255,0.85);
+      border-radius: var(--r-sm);
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(136,14,79,0.08), 0 1px 0 rgba(176,0,72,0.1);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .ios-search-bar:focus-within {
+      border-color: rgba(176,0,72,0.5);
+      box-shadow: 0 0 0 3px rgba(176,0,72,0.1), 0 2px 10px rgba(136,14,79,0.1);
+    }
+    .ios-search-bar svg {
+      width: 16px; height: 16px;
+      fill: none; stroke: var(--txt-tertiary); stroke-width: 2.2;
+      flex-shrink: 0;
+    }
+    .ios-search-input {
+      flex: 1; background: transparent;
+      border: none; outline: none;
+      font-family: var(--f-ui); font-size: 15px;
+      color: var(--txt-primary);
+    }
+    .ios-search-input::placeholder { color: var(--txt-tertiary); font-weight: 500; }
+    .search-clear-btn {
+      background: rgba(136,14,79,0.12);
+      border: none; border-radius: 50%;
+      width: 18px; height: 18px;
+      display: none; align-items: center; justify-content: center;
+      color: var(--txt-secondary); cursor: pointer; font-size: 10px;
+    }
+
+    /* Specials Banner — iOS Card */
+    .specials-wrap { padding: 0 18px 14px; }
+    .specials-card {
+      position: relative;
+      border-radius: var(--r-lg); overflow: hidden;
+      height: 128px; cursor: pointer;
+      /* Glass card */
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: var(--ios-blur-sm);
+      -webkit-backdrop-filter: var(--ios-blur-sm);
+      border: 1.5px solid rgba(255,255,255,0.65);
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.6) inset,
+        0 12px 30px rgba(136,14,79,0.18),
+        0 2px 8px rgba(136,14,79,0.1);
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .specials-card:active { transform: scale(.97); }
+    .specials-img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    .specials-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(0deg, rgba(88,0,38,0.88) 0%, rgba(88,0,38,0.3) 55%, transparent 100%);
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 14px 16px;
+    }
+    .specials-label {
+      font-size: 11px; font-weight: 700;
+      color: rgba(255,200,220,0.95); letter-spacing: 0.05em;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .specials-label-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%; background: #FF9EB5;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: .7; }
+    }
+    .specials-cta-txt {
+      font-size: 14px; font-weight: 800;
+      color: #fff; margin-top: 3px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    /* Section header */
+    .section-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 2px 20px 12px;
+    }
+    .section-row-title {
+      font-size: 20px; font-weight: 900;
+      color: var(--txt-primary); letter-spacing: -0.3px;
+    }
+    .section-row-badge {
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(176,0,72,0.28);
+      border-radius: var(--r-pill);
+      padding: 3px 11px;
+      font-size: 12px; font-weight: 700;
+      color: var(--rose-deep);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* ---- iOS Glass Category Grid ---- */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px; padding: 0 18px 20px;
+    }
+    .cat-card {
+      position: relative;
+      border-radius: var(--r-lg);
+      overflow: hidden; cursor: pointer;
+      /* iOS glass card */
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: var(--ios-blur);
+      -webkit-backdrop-filter: var(--ios-blur);
+      border: 1.5px solid rgba(255,255,255,0.78);
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.75) inset,
+        0 -1px 0 rgba(176,0,72,0.14) inset,
+        0 10px 28px rgba(136,14,79,0.16),
+        0 2px 6px rgba(136,14,79,0.08);
+      display: flex; flex-direction: column;
+      transition: transform .24s cubic-bezier(.34,1.56,.64,1), box-shadow .24s;
+    }
+    /* Glossy inner sheen */
+    .cat-card::before {
+      content: ''; pointer-events: none; z-index: 4;
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 48%; border-radius: var(--r-lg) var(--r-lg) 0 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%);
+    }
+    /* Dark pink edge glow */
+    .cat-card::after {
+      content: ''; pointer-events: none; z-index: 3;
+      position: absolute; inset: 0;
+      border-radius: var(--r-lg);
+      border: 1px solid rgba(176,0,72,0.3);
+      mix-blend-mode: normal;
+    }
+    .cat-card:active {
+      transform: scale(.94);
+      box-shadow: 0 4px 14px rgba(136,14,79,0.18);
+    }
+    .cat-card:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.8) inset,
+        0 -1px 0 rgba(176,0,72,0.2) inset,
+        0 18px 40px rgba(136,14,79,0.22),
+        0 4px 10px rgba(136,14,79,0.12);
+    }
+
+    .cat-img-wrap {
+      width: 100%; height: 112px;
+      position: relative; overflow: hidden;
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+      background: #FADADD;
+    }
+    .cat-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .4s cubic-bezier(.25,.46,.45,.94);
+    }
+    .cat-card:hover .cat-img { transform: scale(1.08); }
+    /* Fade to info panel */
+    .cat-img-wrap::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 40px;
+      background: linear-gradient(to top, rgba(255,255,255,0.78) 0%, transparent 100%);
+      pointer-events: none; z-index: 2;
+    }
+    /* Count pill — glass */
+    .cat-count-pill {
+      position: absolute; top: 9px; right: 9px; z-index: 5;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(176,0,72,0.35);
+      border-radius: var(--r-pill);
+      padding: 3px 9px;
+      font-size: 10px; font-weight: 800;
+      color: var(--rose-deep);
+      box-shadow: 0 2px 8px rgba(136,14,79,0.18);
+    }
+
+    /* Info panel */
+    .cat-info {
+      padding: 10px 13px 13px;
+      background: rgba(255,255,255,0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,0.65);
+      border-radius: 0 0 var(--r-lg) var(--r-lg);
+    }
+    .cat-name {
+      font-size: 13.5px; font-weight: 800;
+      color: var(--txt-primary); line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cat-desc {
+      font-size: 10.5px; font-weight: 500;
+      color: var(--txt-secondary); margin-top: 1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* iOS Footer */
+    .ios-footer {
+      padding: 20px 20px 32px;
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .footer-logo-txt {
+      font-family: var(--f-script);
+      font-size: 22px; font-weight: 700;
+      color: var(--rose); letter-spacing: 0.01em;
+    }
+    .footer-tagline {
+      font-size: 12px; font-weight: 500;
+      color: var(--txt-tertiary); margin-top: 2px;
+      font-style: italic;
+    }
+    .footer-pill {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(176,0,72,0.25);
+      border-radius: var(--r-pill);
+      padding: 5px 14px;
+      font-size: 11px; font-weight: 700;
+      color: var(--rose-deep);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* ============================================================
+       SCREEN 3 — ITEMS
+       ============================================================ */
+    #screen-items { background: transparent; }
+
+    /* Sticky nav area */
+    .items-sticky-top {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(253,232,240,0.82);
+      backdrop-filter: var(--ios-blur);
+      -webkit-backdrop-filter: var(--ios-blur);
+      border-bottom: 1px solid rgba(255,255,255,0.6);
+    }
+
+    /* Category Tabs — iOS segmented scroll */
+    .cat-tabs {
+      display: flex; gap: 7px;
+      overflow-x: auto; white-space: nowrap;
+      padding: 8px 16px 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255,255,255,0.75);
+      border-radius: var(--r-pill);
+      padding: 7px 16px;
+      font-size: 13px; font-weight: 600;
+      color: var(--txt-secondary);
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(136,14,79,0.08);
+      transition: all .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .cat-tab.active {
+      background: linear-gradient(145deg, #F06292, #C2185B);
+      border-color: rgba(255,255,255,0.4);
+      color: #fff; font-weight: 800;
+      box-shadow: 0 4px 16px rgba(194,24,91,0.4), 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Subheader */
+    .items-subhead {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 8px;
+    }
+    .items-title {
+      font-size: 22px; font-weight: 900;
+      color: var(--rose-deep); letter-spacing: -0.4px;
+    }
+    .items-count {
+      font-size: 12px; font-weight: 600;
+      color: var(--txt-tertiary);
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(176,0,72,0.2);
+      border-radius: var(--r-pill);
+      padding: 3px 11px;
+    }
+
+    /* Items list */
+    .items-list {
+      padding: 2px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* ---- iOS Glass Item Card ---- */
+    .item-card {
+      display: flex; gap: 12px;
+      /* Glass card */
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: var(--ios-blur-sm);
+      -webkit-backdrop-filter: var(--ios-blur-sm);
+      border: 1.5px solid rgba(255,255,255,0.8);
+      border-radius: var(--r-lg);
+      padding: 12px;
+      cursor: pointer;
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.75) inset,
+        0 -1px 0 rgba(176,0,72,0.1) inset,
+        0 8px 22px rgba(136,14,79,0.12),
+        0 2px 5px rgba(136,14,79,0.07);
+      /* Dark-pink edge border via outline */
+      outline: 1px solid rgba(176,0,72,0.22);
+      outline-offset: 0;
+      position: relative; overflow: hidden;
+      transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s;
+    }
+    /* Sheen top line */
+    .item-card::before {
+      content: ''; pointer-events: none;
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: rgba(255,255,255,0.9);
+    }
+    .item-card:active {
+      transform: scale(.97);
+      box-shadow: 0 3px 10px rgba(136,14,79,0.12);
+    }
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.8) inset,
+        0 -1px 0 rgba(176,0,72,0.14) inset,
+        0 14px 32px rgba(136,14,79,0.18),
+        0 3px 8px rgba(136,14,79,0.1);
+      outline-color: rgba(176,0,72,0.42);
+    }
+
+    /* Thumb */
+    .item-thumb {
+      width: 92px; height: 92px; min-width: 92px;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: #FADADD;
+      border: 1.5px solid rgba(255,255,255,0.8);
+      box-shadow: 0 4px 12px rgba(136,14,79,0.14);
+    }
+    .item-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    /* Details */
+    .item-details {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .item-top { }
+    .item-name-row {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 6px;
+    }
+    .item-name {
+      font-size: 14.5px; font-weight: 800;
+      color: var(--txt-primary); line-height: 1.25;
+    }
+    /* Veg/non-veg dot */
+    .diet-dot {
+      width: 14px; height: 14px; min-width: 14px;
+      border-radius: 3px; border: 1.5px solid;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 2px; flex-shrink: 0;
+    }
+    .diet-dot.veg { border-color: var(--sys-green); }
+    .diet-dot.veg::after {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--sys-green);
+    }
+    .diet-dot.nonveg { border-color: var(--sys-red); }
+    .diet-dot.nonveg::after {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--sys-red);
+    }
+    .item-desc {
+      font-size: 11px; font-weight: 500;
+      color: var(--txt-secondary); line-height: 1.35; margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .item-rating-row {
+      display: flex; align-items: center;
+      gap: 5px; margin-top: 5px; font-size: 11px; font-weight: 600;
+    }
+    .star { color: #FFCC00; font-size: 11px; }
+    .rating-num { color: var(--rose); }
+    .item-badge {
+      background: rgba(216,27,96,0.09);
+      border: 1px solid rgba(176,0,72,0.22);
+      border-radius: var(--r-pill);
+      padding: 1px 8px;
+      font-size: 10px; font-weight: 700;
+      color: var(--rose-deep);
+    }
+
+    /* Price row */
+    .item-price-row {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-top: 8px;
+    }
+    .item-price {
+      font-size: 17px; font-weight: 900;
+      color: var(--rose); letter-spacing: -0.2px;
+    }
+    /* iOS "View" chevron button */
+    .view-btn {
+      display: flex; align-items: center; gap: 3px;
+      background: rgba(216,27,96,0.1);
+      border: 1px solid rgba(176,0,72,0.25);
+      border-radius: var(--r-pill);
+      padding: 4px 10px 4px 12px;
+      font-size: 11px; font-weight: 700;
+      color: var(--rose); cursor: pointer;
+    }
+    .view-btn svg {
+      width: 12px; height: 12px;
+      fill: none; stroke: var(--rose); stroke-width: 2.5;
+    }
+
+    /* ============================================================
+       ITEM DETAIL MODAL — iOS Bottom Sheet
+       ============================================================ */
+    .modal-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(88,0,38,0.55);
+      backdrop-filter: blur(12px) saturate(1.4);
+      -webkit-backdrop-filter: blur(12px) saturate(1.4);
+      display: flex; align-items: flex-end;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-sheet {
+      width: 100%; max-height: 90%;
+      /* iOS glass sheet */
+      background: rgba(255,248,251,0.92);
+      backdrop-filter: var(--ios-blur);
+      -webkit-backdrop-filter: var(--ios-blur);
+      border-top: 1.5px solid rgba(255,255,255,0.85);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -20px 60px rgba(136,14,79,0.3);
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform .38s cubic-bezier(.32,0,.67,0);
+    }
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+      transition: transform .38s cubic-bezier(.16,1,.3,1);
+    }
+
+    /* Grab handle */
+    .modal-grab {
+      display: flex; justify-content: center;
+      padding: 12px 0 6px;
+      flex-shrink: 0;
+      position: sticky; top: 0;
+      background: rgba(255,248,251,0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .grab-pill {
+      width: 38px; height: 5px;
+      background: rgba(176,0,72,0.25);
+      border-radius: 3px;
+    }
+    .modal-close-row {
+      display: flex; justify-content: flex-end;
+      padding: 0 18px 4px;
+    }
+    .modal-close-btn {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: rgba(216,27,96,0.1);
+      border: 1px solid rgba(176,0,72,0.2);
+      color: var(--rose); font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-img-wrap {
+      margin: 0 18px;
+      height: 220px; border-radius: var(--r-lg); overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.8);
+      box-shadow: 0 10px 28px rgba(136,14,79,0.16);
+    }
+    .modal-img { width: 100%; height: 100%; object-fit: cover; }
+
+    .modal-tabs {
+      display: flex; gap: 8px;
+      margin: 10px 18px 0;
+    }
+    .modal-tab {
+      flex: 1; padding: 8px;
+      background: rgba(255,255,255,0.65);
+      border: 1.5px solid rgba(255,255,255,0.8);
+      border-radius: var(--r-sm);
+      font-size: 11px; font-weight: 700;
+      color: var(--txt-secondary); cursor: pointer; text-align: center;
+      outline: 1px solid rgba(176,0,72,0.14);
+      transition: all .2s;
+    }
+    .modal-tab.active {
+      background: rgba(216,27,96,0.12);
+      border-color: rgba(176,0,72,0.35);
+      color: var(--rose-deep);
+      outline-color: rgba(176,0,72,0.3);
+    }
+
+    .modal-body { padding: 16px 20px 10px; }
+    .modal-title-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .modal-name {
+      font-size: 22px; font-weight: 900;
+      color: var(--txt-primary); letter-spacing: -0.4px; line-height: 1.2;
+    }
+    .modal-price {
+      font-size: 24px; font-weight: 900;
+      color: var(--rose); flex-shrink: 0;
+    }
+    .modal-badges-row {
+      display: flex; align-items: center; gap: 8px; margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-badge-pill {
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(176,0,72,0.25);
+      border-radius: var(--r-pill); padding: 4px 11px;
+      font-size: 11px; font-weight: 700; color: var(--rose-deep);
+    }
+    .modal-desc {
+      font-size: 13px; font-weight: 500;
+      color: #5C2D40; line-height: 1.55;
+      margin-top: 14px;
+    }
+    .modal-specs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-top: 16px;
+      background: rgba(255,255,255,0.5);
+      border: 1.5px solid rgba(255,255,255,0.75);
+      border-radius: var(--r-md); padding: 14px;
+      outline: 1px solid rgba(176,0,72,0.14);
+    }
+    .spec-box { display: flex; flex-direction: column; gap: 2px; }
+    .spec-lbl {
+      font-size: 10px; font-weight: 700;
+      color: var(--txt-tertiary); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .spec-val {
+      font-size: 13px; font-weight: 700; color: var(--txt-primary);
+    }
+
+    .modal-action { padding: 14px 20px 8px; }
+    .modal-dismiss-btn {
+      width: 100%; height: 48px;
+      border-radius: var(--r-pill);
+      background: rgba(216,27,96,0.1);
+      border: 1.5px solid rgba(176,0,72,0.3);
+      font-family: var(--f-ui); font-size: 15px; font-weight: 700;
+      color: var(--rose); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .modal-dismiss-btn:active { background: rgba(216,27,96,0.18); }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .empty-state {
+      text-align: center; padding: 48px 24px;
+    }
+    .empty-state .empty-icon { font-size: 42px; margin-bottom: 10px; }
+    .empty-state h3 {
+      font-size: 17px; font-weight: 800;
+      color: var(--txt-primary); margin-bottom: 4px;
+    }
+    .empty-state p { font-size: 13px; color: var(--txt-secondary); }
+  </style>
+</head>
+<body>
+<div class="app-viewport" id="appViewport">
+
+  <!-- ================================================================
+       SCREEN 1 — HERO
+       ================================================================ -->
+  <div class="screen active" id="screen-hero">
+
+    <!-- iOS Status Bar -->
+    <div class="ios-status-bar">
+      <span class="sb-time">9:41</span>
+      <div class="sb-icons">
+        <div class="sb-signal">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <!-- WiFi -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0114.08 0M1.42 9A16 16 0 0122.58 9M8.53 16.11a6 6 0 016.95 0M12 20h.01"/>
+        </svg>
+        <div class="sb-batt"><div class="sb-batt-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hero-body">
+
+      <!-- Brand -->
+      <div class="hero-brand-block">
+        <div class="hero-logo-ring">
+          <img src="assets/dolche_logo.webp" alt="Dolche" class="hero-logo-img"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <span class="hero-logo-fallback" style="display:none">D</span>
+        </div>
+        <h1 class="hero-title">Dolche</h1>
+        <p class="hero-subtitle">Artisan Desserts &amp; Sweet Bites</p>
+      </div>
+
+      <!-- Medallion -->
+      <div class="hero-medallion-wrap" onclick="navigateTo('screen-categories')">
+        <div class="medallion-bg-blur"></div>
+        <div class="medallion-ring">
+          <img src="assets/hero_dolche.webp" alt="Signature Dessert" class="medallion-img"
+            onerror="this.src='https://images.unsplash.com/photo-1587314168485-3236d6710814?w=500&auto=format&fit=crop&q=85'">
+        </div>
+      </div>
+
+      <!-- Story -->
+      <div class="hero-story">
+        <h2>Crafted with Love &amp; Sugar</h2>
+        <p>Mangalore's Most Beloved Dessert Destination</p>
+      </div>
+
+      <!-- Quick Category Buttons -->
+      <div class="hero-quick-cats">
+        <div class="qcat-btn" onclick="openCategoryFromHero('Ice Creams')">
+          <img src="assets/cat_icecream.webp" alt="Ice Creams" class="qcat-thumb"
+            onerror="this.src='https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=200&auto=format&fit=crop&q=80'">
+          <span class="qcat-label">Ice Creams</span>
+        </div>
+        <div class="qcat-btn" onclick="openCategoryFromHero('Waffles')">
+          <img src="assets/cat_waffles.webp" alt="Waffles" class="qcat-thumb"
+            onerror="this.src='https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=200&auto=format&fit=crop&q=80'">
+          <span class="qcat-label">Waffles</span>
+        </div>
+        <div class="qcat-btn" onclick="openCategoryFromHero('Milkshakes')">
+          <img src="assets/cat_shakes.webp" alt="Shakes" class="qcat-thumb"
+            onerror="this.src='https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=200&auto=format&fit=crop&q=80'">
+          <span class="qcat-label">Shakes</span>
+        </div>
+        <div class="qcat-btn" onclick="openCategoryFromHero('Cakes')">
+          <img src="assets/cat_cakes.webp" alt="Cakes" class="qcat-thumb"
+            onerror="this.src='https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200&auto=format&fit=crop&q=80'">
+          <span class="qcat-label">Cakes</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="hero-cta-wrap">
+        <button class="btn-cta" onclick="navigateTo('screen-categories')">
+          <span>Explore Sweet Menu</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <p class="hero-hint">✦ Tap anywhere to explore menu &amp; prices ✦</p>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ================================================================
+       SCREEN 2 — CATEGORIES
+       ================================================================ -->
+  <div class="screen" id="screen-categories">
+
+    <!-- Nav -->
+    <div class="ios-nav-bar">
+      <button class="nav-btn" onclick="navigateTo('screen-hero')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="nav-brand">
+        <div class="nav-brand-name">Dolche</div>
+        <div class="nav-brand-sub">Mangalore</div>
+      </div>
+      <button class="nav-btn" onclick="focusSearch()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div class="ios-search-wrap">
+      <div class="ios-search-bar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="ios-search-input" id="catSearchInput" type="text"
+          placeholder="Search ice cream, waffles, cakes…" oninput="handleSearch(this.value)">
+        <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+
+    <!-- Specials Banner -->
+    <div class="specials-wrap">
+      <div class="specials-card" onclick="openItemModal('strawberry-cheesecake')">
+        <img src="assets/banner_specials.webp" alt="Chef's Specials" class="specials-img"
+          onerror="this.src='https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800&auto=format&fit=crop&q=85'">
+        <div class="specials-overlay">
+          <div class="specials-label">
+            <div class="specials-label-dot"></div>
+            Chef's Sweet Specials
+          </div>
+          <div class="specials-cta-txt">Try Our Signature Strawberry Cheesecake →</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Row -->
+    <div class="section-row">
+      <div class="section-row-title">Categories</div>
+      <div class="section-row-badge" id="catCountBadge">8 Categories</div>
+    </div>
+
+    <!-- Grid -->
+    <div class="cat-grid" id="categoriesGrid"></div>
+
+    <!-- Footer -->
+    <div class="ios-footer">
+      <div class="footer-logo-txt">Dolche</div>
+      <div class="footer-tagline">"Sweet Treats. Happy Moments."</div>
+      <div class="footer-pill">🍓 Mangalore's Dessert Paradise</div>
+    </div>
+
+  </div>
+
+
+  <!-- ================================================================
+       SCREEN 3 — ITEMS
+       ================================================================ -->
+  <div class="screen" id="screen-items">
+
+    <!-- Sticky top -->
+    <div class="items-sticky-top">
+      <div class="ios-nav-bar">
+        <button class="nav-btn" onclick="navigateTo('screen-categories')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="nav-brand">
+          <div class="nav-brand-name">Dolche</div>
+          <div class="nav-brand-sub">Mangalore</div>
+        </div>
+        <button class="nav-btn" onclick="focusSearch()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+      </div>
+      <!-- Tabs -->
+      <div class="cat-tabs" id="catTabsBar"></div>
+    </div>
+
+    <!-- Subhead -->
+    <div class="items-subhead">
+      <div class="items-title" id="itemsGroupHeading">Ice Creams</div>
+      <div class="items-count" id="itemsAvailableCount">6 items</div>
+    </div>
+
+    <!-- Items -->
+    <div class="items-list" id="itemsListWrap"></div>
+
+    <!-- Footer -->
+    <div class="ios-footer" style="margin-top:16px">
+      <div class="footer-logo-txt">Dolche</div>
+      <div class="footer-tagline">Tap any item to see full details</div>
+    </div>
+
+  </div>
+
+
+  <!-- ================================================================
+       ITEM DETAIL MODAL
+       ================================================================ -->
+  <div class="modal-backdrop" id="itemDetailModal" onclick="closeModalOnBackdrop(event,'itemDetailModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+
+      <div class="modal-grab"><div class="grab-pill"></div></div>
+      <div class="modal-close-row">
+        <button class="modal-close-btn" onclick="closeItemModal()">✕</button>
+      </div>
+
+      <div class="modal-img-wrap">
+        <img src="" id="modalHeroImg" alt="Dessert" class="modal-img">
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="btnPhoto1" onclick="switchModalPhoto(1)">Presentation</button>
+        <button class="modal-tab" id="btnPhoto2" onclick="switchModalPhoto(2)">Close Up</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <div class="modal-name" id="modalItemTitle">Strawberry Cheesecake</div>
+          <div class="modal-price" id="modalItemPrice">₹249</div>
+        </div>
+        <div class="modal-badges-row">
+          <span class="diet-dot veg" id="modalDietIcon"></span>
+          <span class="modal-badge-pill" id="modalRatingBadge">⭐ 4.9 • Best Seller</span>
+          <span class="modal-badge-pill" id="modalCategoryBadge">Cakes</span>
+        </div>
+        <p class="modal-desc" id="modalFullDesc">Creamy New York style cheesecake with a buttery biscuit base, topped with fresh strawberry glaze.</p>
+        <div class="modal-specs">
+          <div class="spec-box">
+            <span class="spec-lbl">Style</span>
+            <span class="spec-val" id="modalCookingTrad">Fresh Baked</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-lbl">Portion</span>
+            <span class="spec-val" id="modalPortionVal">1 Slice</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-lbl">Sweetness</span>
+            <span class="spec-val" id="modalSpiceLevel">Sweet 🍓</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-lbl">Allergens</span>
+            <span class="spec-val" id="modalAccompaniments">Dairy, Gluten</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-action">
+        <button class="modal-dismiss-btn" onclick="closeItemModal()">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /app-viewport -->
+
+<script>
+  /* ================================================================
+     DATA
+     ================================================================ */
+  const categoriesData = [
+    { id:'ice-creams',    name:'Ice Creams',      count:'12 Items', subdesc:'Artisan scoops & sundaes',
+      thumb:'assets/cat_icecream.webp',
+      fallback:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500&auto=format&fit=crop&q=80' },
+    { id:'waffles',       name:'Waffles',          count:'8 Items',  subdesc:'Belgian waffles & toppings',
+      thumb:'assets/cat_waffles.webp',
+      fallback:'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=500&auto=format&fit=crop&q=80' },
+    { id:'milkshakes',    name:'Milkshakes',       count:'10 Items', subdesc:'Thick & creamy shakes',
+      thumb:'assets/cat_shakes.webp',
+      fallback:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop&q=80' },
+    { id:'cakes-pastries',name:'Cakes & Pastries', count:'8 Items',  subdesc:'Fresh-baked daily',
+      thumb:'assets/cat_cakes.webp',
+      fallback:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500&auto=format&fit=crop&q=80' },
+    { id:'crepes',        name:'Crepes',           count:'6 Items',  subdesc:'Sweet stuffed crepes',
+      thumb:'assets/cat_crepes.webp',
+      fallback:'https://images.unsplash.com/photo-1519676867240-f03562e64548?w=500&auto=format&fit=crop&q=80' },
+    { id:'beverages',     name:'Beverages',        count:'10 Items', subdesc:'Cold coffee & bubble teas',
+      thumb:'assets/cat_beverages.webp',
+      fallback:'https://images.unsplash.com/photo-1517578239113-b03992dcdd25?w=500&auto=format&fit=crop&q=80' },
+    { id:'combos',        name:'Combos',           count:'5 Items',  subdesc:'Value dessert combos',
+      thumb:'assets/cat_combos.webp',
+      fallback:'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=500&auto=format&fit=crop&q=80' },
+    { id:'chef-specials', name:"Chef's Specials",  count:'6 Items',  subdesc:'Signature creations',
+      thumb:'assets/cat_specials.webp',
+      fallback:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&auto=format&fit=crop&q=80' }
+  ];
+
+  const menuItems = [
+    // ICE CREAMS
+    { id:'strawberry-sundae', category:'ice-creams', categoryName:'Ice Creams',
+      title:'Strawberry Sundae', price:189, isVeg:true, rating:'4.9', badge:'Best Seller',
+      shortDesc:'Three scoops of strawberry ice cream with fresh strawberry sauce, whipped cream & cherry.',
+      fullDesc:'Handcrafted strawberry ice cream scoops layered with house-made strawberry compote, fluffy whipped cream, crushed wafer sticks, and a maraschino cherry. A timeless Dolche classic.',
+      thumb:'assets/item_strawberry_sundae.webp', img2:'assets/cat_icecream.webp',
+      cooking:'Handcrafted', portion:'3 Scoops (300g)', spice:'Sweet & Fruity 🍓' },
+    { id:'mango-sundae', category:'ice-creams', categoryName:'Ice Creams',
+      title:'Mango Delight Sundae', price:199, isVeg:true, rating:'4.8', badge:'Summer Fave',
+      shortDesc:'Mango kulfi & vanilla ice cream with fresh mango chunks and mango syrup drizzle.',
+      fullDesc:'Creamy mango kulfi paired with velvety vanilla gelato, topped with freshly diced Alphonso mango, mango coulis and desiccated coconut flakes.',
+      thumb:'assets/item_mango_sundae.webp', img2:'assets/cat_icecream.webp',
+      cooking:'Chilled', portion:'2 Scoops (280g)', spice:'Sweet & Tropical 🥭' },
+    { id:'chocolate-brownie-sundae', category:'ice-creams', categoryName:'Ice Creams',
+      title:'Chocolate Brownie Sundae', price:229, isVeg:true, rating:'4.9', badge:'Must Try',
+      shortDesc:'Warm fudgy brownie with vanilla ice cream, hot fudge sauce and chocolate sprinkles.',
+      fullDesc:'A generous wedge of our house-baked dark chocolate brownie served warm, crowned with two scoops of Madagascar vanilla ice cream, rich hot fudge and crushed roasted almonds.',
+      thumb:'assets/item_brownie_sundae.webp', img2:'assets/cat_cakes.webp',
+      cooking:'Baked Fresh', portion:'1 Brownie + 2 Scoops', spice:'Rich & Chocolatey 🍫' },
+    { id:'oreo-ice-cream', category:'ice-creams', categoryName:'Ice Creams',
+      title:'Oreo Crunch Ice Cream', price:169, isVeg:true, rating:'4.7', badge:'Kids Fave',
+      shortDesc:'Vanilla ice cream with Oreo crumbles and chocolate fudge, in a waffle cone.',
+      fullDesc:'Velvety vanilla ice cream folded with crushed Oreo cookies, served in a waffle cone with extra cookie crumble topping and chocolate fudge drizzle.',
+      thumb:'assets/item_oreo_icecream.webp', img2:'assets/cat_icecream.webp',
+      cooking:'Handcrafted', portion:'2 Scoops + Waffle Cone', spice:'Sweet & Crunchy 🍪' },
+    // WAFFLES
+    { id:'nutella-waffle', category:'waffles', categoryName:'Waffles',
+      title:'Nutella Waffle Stack', price:249, isVeg:true, rating:'4.9', badge:'Best Seller',
+      shortDesc:'Crispy Belgian waffle stack with Nutella, sliced bananas and powdered sugar.',
+      fullDesc:'Two golden Belgian waffles stacked with a lavish Nutella filling, topped with fresh banana slices, house whipped cream and a dusting of icing sugar.',
+      thumb:'assets/item_nutella_waffle.webp', img2:'assets/cat_waffles.webp',
+      cooking:'Fresh Made', portion:'2 Waffle Stack', spice:'Sweet & Nutty 🍌' },
+    { id:'strawberry-waffle', category:'waffles', categoryName:'Waffles',
+      title:'Strawberry Dream Waffle', price:229, isVeg:true, rating:'4.8', badge:'Popular',
+      shortDesc:'Golden waffle with fresh strawberries, strawberry compote and cream.',
+      fullDesc:'A single perfect golden Belgian waffle crowned with fresh strawberry halves, house-made strawberry compote, a generous swirl of vanilla cream and a snow of icing sugar.',
+      thumb:'assets/item_strawberry_waffle.webp', img2:'assets/cat_waffles.webp',
+      cooking:'Fresh Made', portion:'1 Large Waffle', spice:'Sweet & Fruity 🍓' },
+    { id:'classic-butter-waffle', category:'waffles', categoryName:'Waffles',
+      title:'Classic Butter Maple Waffle', price:189, isVeg:true, rating:'4.7', badge:'All-Time Classic',
+      shortDesc:'Golden waffle with whipped butter and warm pure maple syrup.',
+      fullDesc:'The timeless Dolche waffle — a perfectly crisped golden Belgian waffle with whipped French butter and a generous pour of Vermont pure maple syrup.',
+      thumb:'assets/item_butter_waffle.webp', img2:'assets/cat_waffles.webp',
+      cooking:'Fresh Made', portion:'1 Large Waffle', spice:'Buttery & Sweet 🧇' },
+    // MILKSHAKES
+    { id:'oreo-shake', category:'milkshakes', categoryName:'Milkshakes',
+      title:'Oreo Crunch Shake', price:199, isVeg:true, rating:'4.9', badge:'Best Seller',
+      shortDesc:'Thick Oreo milkshake with vanilla ice cream, whipped cream and crushed Oreos.',
+      fullDesc:'Velvety vanilla ice cream blended with whole Oreo cookies and chilled milk. Topped with whipped cream, Oreo crumble and a chocolate drizzle.',
+      thumb:'assets/item_oreo_shake.webp', img2:'assets/cat_shakes.webp',
+      cooking:'Blended Fresh', portion:'400ml Tall Glass', spice:'Creamy & Sweet 🥛' },
+    { id:'strawberry-shake', category:'milkshakes', categoryName:'Milkshakes',
+      title:'Strawberry Cloud Shake', price:189, isVeg:true, rating:'4.8', badge:'Summer Hit',
+      shortDesc:'Fresh strawberry milkshake with strawberry ice cream and whipped cream.',
+      fullDesc:'Fresh Ooty strawberries blended with strawberry ice cream and cold milk. Topped with fluffy whipped cream and fresh strawberry slices.',
+      thumb:'assets/item_strawberry_shake.webp', img2:'assets/cat_shakes.webp',
+      cooking:'Blended Fresh', portion:'400ml Tall Glass', spice:'Fresh & Fruity 🍓' },
+    { id:'nutella-shake', category:'milkshakes', categoryName:'Milkshakes',
+      title:'Nutella Hazelnut Shake', price:219, isVeg:true, rating:'4.9', badge:'Must Try',
+      shortDesc:'Rich Nutella blended with chocolate ice cream. Decadent hazelnut delight.',
+      fullDesc:'Ferrero Rocher Nutella blended smooth with premium dark chocolate ice cream and chilled whole milk. Finished with crushed hazelnuts and chocolate drizzle.',
+      thumb:'assets/item_nutella_shake.webp', img2:'assets/cat_shakes.webp',
+      cooking:'Blended Fresh', portion:'400ml Tall Glass', spice:'Rich & Chocolatey 🍫' },
+    // CAKES
+    { id:'strawberry-cheesecake', category:'cakes-pastries', categoryName:'Cakes & Pastries',
+      title:'Strawberry Cheesecake', price:249, isVeg:true, rating:'4.9', badge:'Chef Special',
+      shortDesc:'Creamy NY cheesecake with buttery biscuit base and fresh strawberry glaze.',
+      fullDesc:'A velvety New York-style cheesecake set on a golden butter biscuit crust, topped with a glossy fresh strawberry glaze made from Ooty strawberries.',
+      thumb:'assets/item_cheesecake.webp', img2:'assets/cat_cakes.webp',
+      cooking:'Baked & Set', portion:'1 Slice (180g)', spice:'Sweet & Tangy 🍓' },
+    { id:'pink-velvet-cake', category:'cakes-pastries', categoryName:'Cakes & Pastries',
+      title:'Pink Velvet Cake Slice', price:229, isVeg:true, rating:'4.8', badge:'Dolche Signature',
+      shortDesc:'Moist pink velvet sponge with cream cheese frosting & edible rose petals.',
+      fullDesc:'Our signature Dolche Pink Velvet: soft blush-pink sponge layers separated by tangy cream cheese frosting, decorated with fresh edible rose petals and silver lustre.',
+      thumb:'assets/item_pink_cake.webp', img2:'assets/cat_cakes.webp',
+      cooking:'Freshly Baked', portion:'1 Generous Slice', spice:'Sweet & Floral 🌸' },
+    // CREPES
+    { id:'nutella-banana-crepe', category:'crepes', categoryName:'Crepes',
+      title:'Nutella Banana Crepe', price:179, isVeg:true, rating:'4.8', badge:'Best Seller',
+      shortDesc:'Thin French crepe with Nutella and fresh banana, dusted with powdered sugar.',
+      fullDesc:'A gossamer-thin French crepe filled with silky Nutella, layered with fresh banana coins, folded into a cone and dusted with vanilla icing sugar.',
+      thumb:'assets/item_nutella_crepe.webp', img2:'assets/cat_crepes.webp',
+      cooking:'Pan Fresh', portion:'1 Crepe Cone', spice:'Sweet & Rich 🍌' },
+    { id:'strawberry-cream-crepe', category:'crepes', categoryName:'Crepes',
+      title:'Strawberry Cream Crepe', price:169, isVeg:true, rating:'4.7', badge:'Popular',
+      shortDesc:'Delicate crepe with fresh strawberries and whipped cream, drizzled with strawberry sauce.',
+      fullDesc:'A light, perfectly golden crepe filled with fresh whipped cream and sliced Ooty strawberries, rolled and drizzled with our house strawberry coulis.',
+      thumb:'assets/item_strawberry_crepe.webp', img2:'assets/cat_crepes.webp',
+      cooking:'Pan Fresh', portion:'1 Crepe Roll', spice:'Light & Fruity 🍓' },
+    // BEVERAGES
+    { id:'cold-coffee', category:'beverages', categoryName:'Beverages',
+      title:'Dolche Cold Coffee', price:149, isVeg:true, rating:'4.8', badge:'Daily Fave',
+      shortDesc:'Chilled coffee frappe with ice cream, topped with whipped cream and cocoa.',
+      fullDesc:'Premium Coorg arabica coffee blended with vanilla ice cream, chilled milk and ice into a velvety frappe. Finished with whipped cream and a dusting of cocoa.',
+      thumb:'assets/item_cold_coffee.webp', img2:'assets/cat_beverages.webp',
+      cooking:'Blended Fresh', portion:'350ml Glass', spice:'Smooth & Chilled ☕' },
+    { id:'rose-milk', category:'beverages', categoryName:'Beverages',
+      title:'Rose Chilled Milk', price:99, isVeg:true, rating:'4.6', badge:'South Indian Classic',
+      shortDesc:'Chilled sweet rose-flavoured full-cream milk. A Mangalore nostalgic favourite.',
+      fullDesc:'Chilled creamy full-fat milk sweetened with our house-made rose syrup, topped with a pinch of cardamom powder. Refreshing and nostalgic.',
+      thumb:'assets/item_rose_milk.webp', img2:'assets/cat_beverages.webp',
+      cooking:'Chilled', portion:'300ml Glass', spice:'Floral & Sweet 🌹' },
+    // COMBOS
+    { id:'dessert-combo-1', category:'combos', categoryName:'Combos',
+      title:'Dolche Delight Combo', price:349, isVeg:true, rating:'4.8', badge:'Best Value',
+      shortDesc:'Mini waffle + 1 scoop ice cream + cold coffee. Perfect combo for one.',
+      fullDesc:'The ideal Dolche trio: a crispy mini Belgian waffle, one scoop of your choice ice cream, and a refreshing glass of our signature cold coffee.',
+      thumb:'assets/item_combo1.webp', img2:'assets/cat_combos.webp',
+      cooking:'Fresh Made', portion:'Serves 1 Person', spice:'Sweet & Mixed 🧇' },
+    { id:'couple-combo', category:'combos', categoryName:'Combos',
+      title:"Couple's Sweet Combo", price:499, isVeg:true, rating:'4.9', badge:'Most Loved',
+      shortDesc:'Nutella waffle stack + Oreo shake + cheesecake slice. The perfect date combo for two.',
+      fullDesc:"Dolche's most romantic pairing: a Nutella Waffle Stack to share, two tall Oreo Crunch Shakes, and a generous slice of our Strawberry Cheesecake.",
+      thumb:'assets/item_couple_combo.webp', img2:'assets/cat_combos.webp',
+      cooking:'Fresh Made', portion:'Serves 2 People', spice:'Sweet & Indulgent 💑' },
+    // CHEF SPECIALS
+    { id:'dolche-signature', category:'chef-specials', categoryName:"Chef's Specials",
+      title:"Dolche Signature Creation", price:299, isVeg:true, rating:'5.0', badge:"Chef's Pride",
+      shortDesc:"Our chef's signature seasonal dessert — a stunning layered dessert experience.",
+      fullDesc:"The pinnacle of Dolche's craft — our chef's seasonal signature dessert. A rotating creation that showcases the finest seasonal fruits and premium ingredients.",
+      thumb:'assets/item_signature.webp', img2:'assets/cat_specials.webp',
+      cooking:"Chef's Creation", portion:'1 Serving', spice:'Seasonally Curated ✨' },
+    { id:'rainbow-waffle-tower', category:'chef-specials', categoryName:"Chef's Specials",
+      title:'Rainbow Waffle Tower', price:349, isVeg:true, rating:'4.9', badge:'Instagram Special',
+      shortDesc:'Colourful mini waffles with 3 ice cream scoops and rainbow sprinkles.',
+      fullDesc:'Three mini rainbow waffles stacked high with scoops of strawberry, mango and chocolate ice cream between each layer, finished with edible glitter.',
+      thumb:'assets/item_waffle_tower.webp', img2:'assets/cat_specials.webp',
+      cooking:'Fresh Made', portion:'3 Mini Waffles + 3 Scoops', spice:'Sweet & Colourful 🌈' }
+  ];
+
+  /* ================================================================
+     STATE
+     ================================================================ */
+  const state = {
+    screen: 'screen-hero',
+    category: 'ice-creams',
+    modalItem: null,
+    modalTab: 1,
+    query: ''
+  };
+
+  /* ================================================================
+     NAVIGATION
+     ================================================================ */
+  function navigateTo(id) {
+    if (state.screen === id) return;
+    const cur = document.getElementById(state.screen);
+    const nxt = document.getElementById(id);
+    if (cur) { cur.classList.remove('active'); cur.classList.add('prev'); setTimeout(() => cur.classList.remove('prev'), 350); }
+    if (nxt) { nxt.scrollTop = 0; nxt.classList.add('active'); }
+    state.screen = id;
+  }
+  function openCategoryFromHero(name) {
+    const m = categoriesData.find(c => c.name.toLowerCase().includes(name.toLowerCase()));
+    m ? selectCategory(m.id) : navigateTo('screen-categories');
+  }
+  function selectCategory(id) {
+    state.category = id; renderTabs(); renderItems(); navigateTo('screen-items');
+  }
+
+  /* ================================================================
+     RENDER CATEGORIES
+     ================================================================ */
+  function renderCategories() {
+    const g = document.getElementById('categoriesGrid');
+    if (!g) return;
+    g.innerHTML = categoriesData.map(c => `
+      <div class="cat-card" onclick="selectCategory('${c.id}')">
+        <div class="cat-img-wrap">
+          <img src="${c.thumb}" alt="${c.name}" class="cat-img" onerror="this.src='${c.fallback}'">
+          <span class="cat-count-pill">${c.count}</span>
+        </div>
+        <div class="cat-info">
+          <div class="cat-name">${c.name}</div>
+          <div class="cat-desc">${c.subdesc}</div>
+        </div>
+      </div>`).join('');
+    document.getElementById('catCountBadge').textContent = `${categoriesData.length} Categories`;
+  }
+
+  /* ================================================================
+     RENDER ITEMS
+     ================================================================ */
+  function renderTabs() {
+    const bar = document.getElementById('catTabsBar'); if (!bar) return;
+    const list = [{ id:'all', name:'All Sweets' }, ...categoriesData];
+    bar.innerHTML = list.map(c =>
+      `<button class="cat-tab ${state.category === c.id ? 'active' : ''}" onclick="filterCategory('${c.id}')">${c.name}</button>`
+    ).join('');
+  }
+  function filterCategory(id) { state.category = id; renderTabs(); renderItems(); }
+
+  function renderItems() {
+    const wrap = document.getElementById('itemsListWrap');
+    const head = document.getElementById('itemsGroupHeading');
+    const count = document.getElementById('itemsAvailableCount');
+    let items = menuItems;
+
+    if (state.query.trim()) {
+      const q = state.query.toLowerCase();
+      items = menuItems.filter(i => i.title.toLowerCase().includes(q) || i.shortDesc.toLowerCase().includes(q) || i.categoryName.toLowerCase().includes(q));
+      head.textContent = `"${state.query}"`;
+    } else if (state.category !== 'all') {
+      items = menuItems.filter(i => i.category === state.category);
+      head.textContent = categoriesData.find(c => c.id === state.category)?.name || 'Sweet Treats';
+    } else {
+      head.textContent = 'All Sweet Treats';
+    }
+
+    count.textContent = `${items.length} items`;
+
+    if (!items.length) {
+      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🍰</div><h3>Nothing found</h3><p>Try searching "waffle", "cake" or "shake"</p></div>`;
+      return;
+    }
+
+    wrap.innerHTML = items.map(it => {
+      const fb = categoriesData.find(c => c.id === it.category)?.fallback || '';
+      return `
+      <div class="item-card" onclick="openItemModal('${it.id}')">
+        <div class="item-thumb">
+          <img src="${it.thumb}" alt="${it.title}" onerror="this.src='${fb}'">
+        </div>
+        <div class="item-details">
+          <div class="item-top">
+            <div class="item-name-row">
+              <div class="item-name">${it.title}</div>
+              <span class="diet-dot ${it.isVeg ? 'veg' : 'nonveg'}"></span>
+            </div>
+            <div class="item-desc">${it.shortDesc}</div>
+            <div class="item-rating-row">
+              <span class="star">★</span>
+              <span class="rating-num">${it.rating}</span>
+              <span class="item-badge">${it.badge}</span>
+            </div>
+          </div>
+          <div class="item-price-row">
+            <div class="item-price">₹${it.price}</div>
+            <button class="view-btn">View <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ================================================================
+     SEARCH
+     ================================================================ */
+  function handleSearch(v) {
+    state.query = v;
+    const btn = document.getElementById('searchClearBtn');
+    btn.style.display = v.length ? 'flex' : 'none';
+    if (v.trim()) { state.category = 'all'; renderTabs(); renderItems(); if (state.screen !== 'screen-items') navigateTo('screen-items'); }
+    else renderItems();
+  }
+  function clearSearch() { const i = document.getElementById('catSearchInput'); if (i) i.value = ''; handleSearch(''); }
+  function focusSearch() {
+    navigateTo('screen-categories');
+    setTimeout(() => { const i = document.getElementById('catSearchInput'); if (i) i.focus(); }, 300);
+  }
+
+  /* ================================================================
+     MODAL
+     ================================================================ */
+  function openItemModal(id) {
+    const item = menuItems.find(i => i.id === id); if (!item) return;
+    state.modalItem = item; state.modalTab = 1;
+    const fb = categoriesData.find(c => c.id === item.category)?.fallback || '';
+    const img = document.getElementById('modalHeroImg');
+    img.src = item.thumb; img.onerror = () => img.src = fb;
+    document.getElementById('btnPhoto1').classList.add('active');
+    document.getElementById('btnPhoto2').classList.remove('active');
+    document.getElementById('modalItemTitle').textContent = item.title;
+    document.getElementById('modalItemPrice').textContent = `₹${item.price}`;
+    document.getElementById('modalRatingBadge').textContent = `⭐ ${item.rating} • ${item.badge}`;
+    document.getElementById('modalCategoryBadge').textContent = item.categoryName;
+    document.getElementById('modalDietIcon').className = `diet-dot ${item.isVeg ? 'veg' : 'nonveg'}`;
+    document.getElementById('modalFullDesc').textContent = item.fullDesc;
+    document.getElementById('modalCookingTrad').textContent = item.cooking || 'Fresh Handcrafted';
+    document.getElementById('modalPortionVal').textContent = item.portion || '1 Serving';
+    document.getElementById('modalSpiceLevel').textContent = item.spice || 'Sweet';
+    document.getElementById('modalAccompaniments').textContent = item.allergens || 'Dairy, Gluten';
+    document.getElementById('itemDetailModal').classList.add('open');
+  }
+  function switchModalPhoto(n) {
+    state.modalTab = n; const item = state.modalItem; if (!item) return;
+    const fb = categoriesData.find(c => c.id === item.category)?.fallback || '';
+    const img = document.getElementById('modalHeroImg');
+    document.getElementById('btnPhoto1').classList.toggle('active', n === 1);
+    document.getElementById('btnPhoto2').classList.toggle('active', n === 2);
+    img.src = n === 1 ? item.thumb : item.img2;
+    img.onerror = () => img.src = fb;
+  }
+  function closeItemModal() { document.getElementById('itemDetailModal').classList.remove('open'); }
+  function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeItemModal(); }
+
+  /* ================================================================
+     INIT
+     ================================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderCategories(); renderTabs(); renderItems();
+    const p = new URLSearchParams(window.location.search).get('screen');
+    if (p) p === 'modal' ? (navigateTo('screen-items'), setTimeout(() => openItemModal('strawberry-cheesecake'), 200)) : navigateTo('screen-' + p);
+  });
+</script>
+</body>
+</html>
