@@ -214,11 +214,11 @@
       flex-shrink: 0;
     }
     .hero-brand-logo {
-      height: 52px;
+      height: 66px;
       width: auto;
-      max-width: 175px;
+      max-width: 215px;
       object-fit: contain;
-      filter: drop-shadow(0 3px 10px rgba(136,14,79,0.18));
+      filter: drop-shadow(0 4px 14px rgba(136,14,79,0.22));
       transition: transform .25s cubic-bezier(.34,1.56,.64,1);
     }
     .hero-brand-logo:hover {
@@ -291,6 +291,15 @@
     .hero-story p {
       font-size: 12px; font-weight: 500;
       color: var(--txt-secondary); margin-top: 3px;
+    }
+
+    /* Hero Bottom Group — locks spacing between 4 cards and CTA */
+    .hero-bottom-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
     }
 
     /* Quick category pills — iOS Frosted Glass Cards */
@@ -432,7 +441,24 @@
     }
 
     /* iOS Search Bar */
-    .ios-search-wrap { padding: 0 18px 12px; }
+    .ios-search-wrap {
+      padding: 14px 18px 12px;
+      display: none;
+      animation: iosSearchSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ios-search-wrap.open {
+      display: block;
+    }
+    @keyframes iosSearchSlideDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px) scaleY(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+    }
     .ios-search-bar {
       display: flex; align-items: center; gap: 8px;
       background: rgba(255,255,255,0.72);
@@ -441,7 +467,7 @@
       border: 1.5px solid rgba(255,255,255,0.85);
       border-radius: var(--r-sm);
       padding: 10px 14px;
-      box-shadow: 0 2px 10px rgba(136,14,79,0.08), 0 1px 0 rgba(176,0,72,0.1);
+      box-shadow: 0 4px 14px rgba(136,14,79,0.08), 0 1px 0 rgba(176,0,72,0.1);
       transition: border-color .2s, box-shadow .2s;
     }
     .ios-search-bar:focus-within {
@@ -1071,37 +1097,40 @@
         <p>Mangalore's Most Beloved Dessert Destination</p>
       </div>
 
-      <!-- Quick Category Buttons -->
-      <div class="hero-quick-cats">
-        <div class="qcat-btn" onclick="openCategoryFromHero('Ice Creams')">
-          <img src="assets/cat_icecream.webp" alt="Ice Creams" class="qcat-thumb"
-            onerror="this.src='https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=200&auto=format&fit=crop&q=80'">
-          <span class="qcat-label">Ice Creams</span>
+      <!-- Bottom Group (4 Quick Cards + CTA) -->
+      <div class="hero-bottom-group">
+        <!-- Quick Category Buttons -->
+        <div class="hero-quick-cats">
+          <div class="qcat-btn" onclick="openCategoryFromHero('Ice Creams')">
+            <img src="assets/cat_icecream.webp" alt="Ice Creams" class="qcat-thumb"
+              onerror="this.src='https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=200&auto=format&fit=crop&q=80'">
+            <span class="qcat-label">Ice Creams</span>
+          </div>
+          <div class="qcat-btn" onclick="openCategoryFromHero('Waffles')">
+            <img src="assets/cat_waffles.webp" alt="Waffles" class="qcat-thumb"
+              onerror="this.src='https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=200&auto=format&fit=crop&q=80'">
+            <span class="qcat-label">Waffles</span>
+          </div>
+          <div class="qcat-btn" onclick="openCategoryFromHero('Milkshakes')">
+            <img src="assets/cat_shakes.webp" alt="Shakes" class="qcat-thumb"
+              onerror="this.src='https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=200&auto=format&fit=crop&q=80'">
+            <span class="qcat-label">Shakes</span>
+          </div>
+          <div class="qcat-btn" onclick="openCategoryFromHero('Cakes')">
+            <img src="assets/cat_cakes.webp" alt="Cakes" class="qcat-thumb"
+              onerror="this.src='https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200&auto=format&fit=crop&q=80'">
+            <span class="qcat-label">Cakes</span>
+          </div>
         </div>
-        <div class="qcat-btn" onclick="openCategoryFromHero('Waffles')">
-          <img src="assets/cat_waffles.webp" alt="Waffles" class="qcat-thumb"
-            onerror="this.src='https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=200&auto=format&fit=crop&q=80'">
-          <span class="qcat-label">Waffles</span>
-        </div>
-        <div class="qcat-btn" onclick="openCategoryFromHero('Milkshakes')">
-          <img src="assets/cat_shakes.webp" alt="Shakes" class="qcat-thumb"
-            onerror="this.src='https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=200&auto=format&fit=crop&q=80'">
-          <span class="qcat-label">Shakes</span>
-        </div>
-        <div class="qcat-btn" onclick="openCategoryFromHero('Cakes')">
-          <img src="assets/cat_cakes.webp" alt="Cakes" class="qcat-thumb"
-            onerror="this.src='https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200&auto=format&fit=crop&q=80'">
-          <span class="qcat-label">Cakes</span>
-        </div>
-      </div>
 
-      <!-- CTA -->
-      <div class="hero-cta-wrap">
-        <button class="btn-cta" onclick="navigateTo('screen-categories')">
-          <span>Explore Sweet Menu</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </button>
-        <p class="hero-hint">✦ Tap anywhere to explore menu &amp; prices ✦</p>
+        <!-- CTA -->
+        <div class="hero-cta-wrap">
+          <button class="btn-cta" onclick="navigateTo('screen-categories')">
+            <span>Explore Sweet Menu</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <p class="hero-hint">✦ Tap anywhere to explore menu &amp; prices ✦</p>
+        </div>
       </div>
 
     </div>
@@ -1122,13 +1151,13 @@
         <div class="nav-brand-name">Dolche</div>
         <div class="nav-brand-sub">Mangalore</div>
       </div>
-      <button class="nav-btn" onclick="focusSearch()">
+      <button class="nav-btn" onclick="toggleSearch()" title="Toggle Search">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
     </div>
 
     <!-- Search -->
-    <div class="ios-search-wrap">
+    <div class="ios-search-wrap" id="categorySearchWrap">
       <div class="ios-search-bar">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <input class="ios-search-input" id="catSearchInput" type="text"
@@ -1551,17 +1580,47 @@
   /* ================================================================
      SEARCH
      ================================================================ */
+  function toggleSearch() {
+    if (state.screen !== 'screen-categories') {
+      navigateTo('screen-categories');
+    }
+    const wrap = document.getElementById('categorySearchWrap');
+    if (!wrap) return;
+    const isOpen = wrap.classList.contains('open');
+    if (isOpen) {
+      wrap.classList.remove('open');
+      clearSearch();
+    } else {
+      wrap.classList.add('open');
+      setTimeout(() => {
+        const input = document.getElementById('catSearchInput');
+        if (input) input.focus();
+      }, 100);
+    }
+  }
+
   function handleSearch(v) {
     state.query = v;
     const btn = document.getElementById('searchClearBtn');
-    btn.style.display = v.length ? 'flex' : 'none';
-    if (v.trim()) { state.category = 'all'; renderTabs(); renderItems(); if (state.screen !== 'screen-items') navigateTo('screen-items'); }
-    else renderItems();
+    if (btn) btn.style.display = v.length ? 'flex' : 'none';
+    if (v.trim()) {
+      state.category = 'all';
+      renderTabs();
+      renderItems();
+      if (state.screen !== 'screen-items') navigateTo('screen-items');
+    } else {
+      renderItems();
+    }
   }
-  function clearSearch() { const i = document.getElementById('catSearchInput'); if (i) i.value = ''; handleSearch(''); }
+
+  function clearSearch() {
+    const i = document.getElementById('catSearchInput');
+    if (i) i.value = '';
+    handleSearch('');
+  }
+
   function focusSearch() {
-    navigateTo('screen-categories');
-    setTimeout(() => { const i = document.getElementById('catSearchInput'); if (i) i.focus(); }, 300);
+    toggleSearch();
   }
 
   /* ================================================================
